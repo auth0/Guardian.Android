@@ -158,6 +158,26 @@ public class Guardian {
         return reject(notification, enrollment, null);
     }
 
+    /**
+     * Builds the signed challenge response (JWT) for a push notification challenge, without
+     * calling the Guardian server.
+     *
+     * @param enrollment the enrollment whose signing key is used
+     * @param challenge  the challenge received in the push notification
+     * @param accepted   whether the challenge is accepted or rejected
+     * @param reason     the reject reason, only included when not null
+     * @return the signed challenge response
+     * @throws GuardianException when signing with private key fails
+     */
+    @NonNull
+    public String constructChallengeResponse(@NonNull Enrollment enrollment,
+                                             @NonNull String challenge,
+                                             boolean accepted,
+                                             @Nullable String reason) {
+        return guardianAPIClient.constructChallengeResponse(enrollment.getDeviceIdentifier(),
+                challenge, enrollment.getSigningKey(), accepted, reason);
+    }
+
 
     /**
      * Fetches the rich consent record linked to the transaction.

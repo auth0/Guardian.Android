@@ -510,6 +510,29 @@ public class GuardianAPIClientTest {
     }
 
     @Test
+    public void shouldConstructAcceptedChallengeResponseWithoutCallingServer() throws Exception {
+        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
+
+        verifyAccessApprovalJWT(jwt, true, null);
+        assertThat(mockAPI.getRequestCount(), is(equalTo(0)));
+    }
+
+    @Test
+    public void shouldConstructRejectedChallengeResponseWithReason() throws Exception {
+        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, "some reason");
+
+        verifyAccessApprovalJWT(jwt, false, "some reason");
+        assertThat(mockAPI.getRequestCount(), is(equalTo(0)));
+    }
+
+    @Test
+    public void shouldConstructRejectedChallengeResponseWithoutReason() throws Exception {
+        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, null);
+
+        verifyAccessApprovalJWT(jwt, false, null);
+    }
+
+    @Test
     public void shouldAllowLoginWithPrivateKey() throws Exception {
         mockAPI.willReturnSuccess(204);
 

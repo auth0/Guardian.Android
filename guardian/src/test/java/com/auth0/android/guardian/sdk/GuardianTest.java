@@ -194,6 +194,18 @@ public class GuardianTest {
     }
 
     @Test
+    public void shouldCallConstructChallengeResponseWithEnrollmentData() throws Exception {
+        when(guardianAPIClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason"))
+                .thenReturn("signed.jwt");
+
+        String response = guardian.constructChallengeResponse(enrollment, CHALLENGE, false, "reason");
+
+        verify(guardianAPIClient)
+                .constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason");
+        assertThat(response, is(equalTo("signed.jwt")));
+    }
+
+    @Test
     public void shouldCallAllowWithPrivateKey() throws Exception {
         when(notification.getChallenge())
                 .thenReturn(CHALLENGE);

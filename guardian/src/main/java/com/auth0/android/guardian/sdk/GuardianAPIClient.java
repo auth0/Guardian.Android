@@ -160,11 +160,9 @@ public class GuardianAPIClient {
                                           @NonNull String deviceIdentifier,
                                           @NonNull String challenge,
                                           @NonNull PrivateKey privateKey) {
-        final HttpUrl url = baseUrl.newBuilder()
-                .addPathSegments("api/resolve-transaction")
-                .build();
+        final HttpUrl url = resolveTransactionUrl();
 
-        final String jwt = createAccessApprovalJWT(privateKey, url.toString(), deviceIdentifier, challenge, true, null);
+        final String jwt = constructChallengeResponse(deviceIdentifier, challenge, privateKey, true, null);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -188,11 +186,9 @@ public class GuardianAPIClient {
                                            @NonNull String challenge,
                                            @NonNull PrivateKey privateKey,
                                            @Nullable String reason) {
-        final HttpUrl url = baseUrl.newBuilder()
-                .addPathSegments("api/resolve-transaction")
-                .build();
+        final HttpUrl url = resolveTransactionUrl();
 
-        final String jwt = createAccessApprovalJWT(privateKey, url.toString(), deviceIdentifier, challenge, false, reason);
+        final String jwt = constructChallengeResponse(deviceIdentifier, challenge, privateKey, false, reason);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -215,6 +211,34 @@ public class GuardianAPIClient {
                                            @NonNull String challenge,
                                            @NonNull PrivateKey privateKey) {
         return reject(txToken, deviceIdentifier, challenge, privateKey, null);
+    }
+
+    /**
+     * Builds the signed challenge response (JWT) for a push notification challenge, without
+     * calling the Guardian server.
+     *
+     * @param deviceIdentifier the local device identifier
+     * @param challenge        the challenge received in the push notification
+     * @param privateKey       the private key used to sign the payload
+     * @param accepted         whether the challenge is accepted or rejected
+     * @param reason           the reject reason, only included when not null
+     * @return the signed challenge response
+     * @throws GuardianException when signing with private key fails
+     */
+    @NonNull
+    public String constructChallengeResponse(@NonNull String deviceIdentifier,
+                                             @NonNull String challenge,
+                                             @NonNull PrivateKey privateKey,
+                                             boolean accepted,
+                                             @Nullable String reason) {
+        return createAccessApprovalJWT(privateKey, resolveTransactionUrl().toString(),
+                deviceIdentifier, challenge, accepted, reason);
+    }
+
+    private HttpUrl resolveTransactionUrl() {
+        return baseUrl.newBuilder()
+                .addPathSegments("api/resolve-transaction")
+                .build();
     }
 
     /**
