@@ -32,7 +32,7 @@ GuardianSDK is available both in [Maven Central](http://search.maven.org) and
 To start using _GuardianSDK_ add these lines to your `build.gradle` dependencies file:
 
 ```gradle
-implementation 'com.auth0.android:guardian:0.10.0'
+implementation 'com.auth0.android:guardian:0.11.3'
 ```
 
 ## Usage
@@ -308,6 +308,12 @@ Auth0 helps you to:
 2. Use Google, GitHub or Microsoft Account to login.
 
 ## Development
+
+### Sample app
+
+The `app` module is a sample Guardian authenticator built against the local SDK. It is
+compiled on every PR to `master` (the `sample` job in `pr.yml`). See [app/README.md](app/README.md) for how
+to point it at your tenant and Firebase project.
 
 ### CI / Toolchain maintenance
 
