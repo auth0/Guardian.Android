@@ -511,25 +511,38 @@ public class GuardianAPIClientTest {
 
     @Test
     public void shouldConstructAcceptedChallengeResponseWithoutCallingServer() throws Exception {
-        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
+        Uri url = Uri.parse("https://tenant.auth0.com/me/");
+        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
 
-        verifyAccessApprovalJWT(jwt, true, null);
-        assertThat(mockAPI.getRequestCount(), is(equalTo(0)));
+        verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me/");
+        assertThat(mockAPI.getRequestCount(), is(0));
+    }
+
+    @Test
+    public void shouldConstructChallengeResponseWithAudienceWithoutTrailingSlash() throws Exception {
+        Uri url = Uri.parse("https://tenant.auth0.com/me");
+        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
+
+        verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me");
+        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
     public void shouldConstructRejectedChallengeResponseWithReason() throws Exception {
-        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, "some reason");
+        Uri url = Uri.parse("https://tenant.auth0.com/me/");
+        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, "some reason");
 
-        verifyAccessApprovalJWT(jwt, false, "some reason");
-        assertThat(mockAPI.getRequestCount(), is(equalTo(0)));
+        verifyAccessApprovalJWT(jwt, false, "some reason", "https://tenant.auth0.com/me/");
+        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
     public void shouldConstructRejectedChallengeResponseWithoutReason() throws Exception {
-        String jwt = apiClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, null);
+        Uri url = Uri.parse("https://tenant.auth0.com/me/");
+        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, null);
 
-        verifyAccessApprovalJWT(jwt, false, null);
+        verifyAccessApprovalJWT(jwt, false, null, "https://tenant.auth0.com/me/");
+        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
@@ -668,6 +681,10 @@ public class GuardianAPIClientTest {
 
     private void verifyAccessApprovalJWT(String jwt, boolean accepted, String rejectReason) throws NoSuchAlgorithmException, SignatureException, JWTVerificationException, InvalidKeyException, IOException {
         final String audience = HttpUrl.parse(apiClient.getUrl()).resolve("/appliance-mfa/api/resolve-transaction").toString();
+        verifyAccessApprovalJWT(jwt, accepted, rejectReason, audience);
+    }
+
+    private void verifyAccessApprovalJWT(String jwt, boolean accepted, String rejectReason, String audience) throws NoSuchAlgorithmException, SignatureException, JWTVerificationException, InvalidKeyException, IOException {
         DecodedJWT payload = verifyJWT(jwt, DEVICE_IDENTIFIER, audience, THIRTY_SECONDS * 1000L);
         assertThat(payload.getSubject(), is(equalTo(CHALLENGE)));
         assertThat(payload.getClaim("auth0_guardian_accepted").asBoolean(), is(equalTo(accepted)));

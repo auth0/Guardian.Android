@@ -162,7 +162,8 @@ public class GuardianAPIClient {
                                           @NonNull PrivateKey privateKey) {
         final HttpUrl url = resolveTransactionUrl();
 
-        final String jwt = constructChallengeResponse(deviceIdentifier, challenge, privateKey, true, null);
+        final String jwt = createAccessApprovalJWT(privateKey, url.toString(),
+                deviceIdentifier, challenge, true, null);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -188,7 +189,8 @@ public class GuardianAPIClient {
                                            @Nullable String reason) {
         final HttpUrl url = resolveTransactionUrl();
 
-        final String jwt = constructChallengeResponse(deviceIdentifier, challenge, privateKey, false, reason);
+        final String jwt = createAccessApprovalJWT(privateKey, url.toString(),
+                deviceIdentifier, challenge, false, reason);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -214,11 +216,12 @@ public class GuardianAPIClient {
     }
 
     /**
-     * Builds the signed challenge response (JWT) for a push notification challenge, without
-     * calling the Guardian server.
+     * Builds the signed challenge response (JWT) for a push challenge, without making any
+     * network request.
      *
+     * @param url              the URL to use as the challenge response's audience
      * @param deviceIdentifier the local device identifier
-     * @param challenge        the challenge received in the push notification
+     * @param challenge        the challenge string of the pending authentication request
      * @param privateKey       the private key used to sign the payload
      * @param accepted         whether the challenge is accepted or rejected
      * @param reason           the reject reason, only included when not null
@@ -226,12 +229,13 @@ public class GuardianAPIClient {
      * @throws GuardianException when signing with private key fails
      */
     @NonNull
-    public String constructChallengeResponse(@NonNull String deviceIdentifier,
+    public String constructChallengeResponse(@NonNull Uri url,
+                                             @NonNull String deviceIdentifier,
                                              @NonNull String challenge,
                                              @NonNull PrivateKey privateKey,
                                              boolean accepted,
                                              @Nullable String reason) {
-        return createAccessApprovalJWT(privateKey, resolveTransactionUrl().toString(),
+        return createAccessApprovalJWT(privateKey, url.toString(),
                 deviceIdentifier, challenge, accepted, reason);
     }
 

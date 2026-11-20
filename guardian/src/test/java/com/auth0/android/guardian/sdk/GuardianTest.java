@@ -195,13 +195,14 @@ public class GuardianTest {
 
     @Test
     public void shouldCallConstructChallengeResponseWithEnrollmentData() throws Exception {
-        when(guardianAPIClient.constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason"))
+        Uri url = Uri.parse("https://tenant.auth0.com/me/");
+        when(guardianAPIClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason"))
                 .thenReturn("signed.jwt");
 
-        String response = guardian.constructChallengeResponse(enrollment, CHALLENGE, false, "reason");
+        String response = guardian.constructChallengeResponse(url, enrollment, CHALLENGE, false, "reason");
 
         verify(guardianAPIClient)
-                .constructChallengeResponse(DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason");
+                .constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, privateKey, false, "reason");
         assertThat(response, is(equalTo("signed.jwt")));
     }
 
