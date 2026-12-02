@@ -284,6 +284,18 @@ void onSuccess(RichConsent consentDetails) {
 > [!WARNING]
 > When using the filter helper, you still need to check if there are other authorization details in the rich consent record to prevent the user giving consent to something they didn't see rendered. 
 
+### Construct a challenge response
+
+If your app resolves the transaction through its own backend, you can build the signed challenge response (a JWT) for a notification's challenge without sending it, using `constructChallengeResponse`. You supply the audience URL that the verifying service expects, and the JWT is signed with the enrollment's key. It throws a `GuardianException` if signing fails.
+
+```java
+Uri audience = Uri.parse("https://<your verifier>/<path>");
+String challengeResponse = guardian
+  .constructChallengeResponse(audience, enrollment, notification.getChallenge(), true, null); // accepted = false and a reason to reject
+```
+
+`GuardianAPIClient.constructChallengeResponse(...)` is the lower-level variant that takes the private key, audience and device identifier directly.
+
 ## What is Auth0?
 
 Auth0 helps you to:
