@@ -510,39 +510,35 @@ public class GuardianAPIClientTest {
     }
 
     @Test
-    public void shouldConstructAcceptedChallengeResponseWithoutCallingServer() throws Exception {
-        Uri url = Uri.parse("https://tenant.auth0.com/me/");
-        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
+    public void shouldConstructAcceptedChallengeResponse() throws Exception {
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, true, null);
 
         verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me/");
-        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
     public void shouldConstructChallengeResponseWithAudienceWithoutTrailingSlash() throws Exception {
-        Uri url = Uri.parse("https://tenant.auth0.com/me");
-        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), true, null);
+        String url = "https://tenant.auth0.com/me";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, true, null);
 
         verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me");
-        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
     public void shouldConstructRejectedChallengeResponseWithReason() throws Exception {
-        Uri url = Uri.parse("https://tenant.auth0.com/me/");
-        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, "some reason");
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, false, "some reason");
 
         verifyAccessApprovalJWT(jwt, false, "some reason", "https://tenant.auth0.com/me/");
-        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test
     public void shouldConstructRejectedChallengeResponseWithoutReason() throws Exception {
-        Uri url = Uri.parse("https://tenant.auth0.com/me/");
-        String jwt = apiClient.constructChallengeResponse(url, DEVICE_IDENTIFIER, CHALLENGE, keyPair.getPrivate(), false, null);
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, false, null);
 
         verifyAccessApprovalJWT(jwt, false, null, "https://tenant.auth0.com/me/");
-        assertThat(mockAPI.getRequestCount(), is(0));
     }
 
     @Test

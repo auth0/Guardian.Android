@@ -176,8 +176,8 @@ public class Guardian {
                                              @NonNull String challenge,
                                              boolean accepted,
                                              @Nullable String reason) {
-        return guardianAPIClient.constructChallengeResponse(url, enrollment.getDeviceIdentifier(),
-                challenge, enrollment.getSigningKey(), accepted, reason);
+        return guardianAPIClient.constructChallengeResponse(enrollment.getSigningKey(), url.toString(),
+                enrollment.getDeviceIdentifier(), challenge, accepted, reason);
     }
 
     /**

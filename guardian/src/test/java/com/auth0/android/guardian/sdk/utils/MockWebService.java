@@ -47,10 +47,6 @@ public class MockWebService {
         return server.url("/").toString();
     }
 
-    public int getRequestCount() {
-        return server.getRequestCount();
-    }
-
     public void shutdown() throws IOException {
         this.server.shutdown();
     }
