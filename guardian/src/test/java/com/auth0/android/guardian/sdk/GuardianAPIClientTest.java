@@ -510,6 +510,38 @@ public class GuardianAPIClientTest {
     }
 
     @Test
+    public void shouldConstructAcceptedChallengeResponse() throws Exception {
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, true, null);
+
+        verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me/");
+    }
+
+    @Test
+    public void shouldConstructChallengeResponseWithAudienceWithoutTrailingSlash() throws Exception {
+        String url = "https://tenant.auth0.com/me";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, true, null);
+
+        verifyAccessApprovalJWT(jwt, true, null, "https://tenant.auth0.com/me");
+    }
+
+    @Test
+    public void shouldConstructRejectedChallengeResponseWithReason() throws Exception {
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, false, "some reason");
+
+        verifyAccessApprovalJWT(jwt, false, "some reason", "https://tenant.auth0.com/me/");
+    }
+
+    @Test
+    public void shouldConstructRejectedChallengeResponseWithoutReason() throws Exception {
+        String url = "https://tenant.auth0.com/me/";
+        String jwt = apiClient.constructChallengeResponse(keyPair.getPrivate(), url, DEVICE_IDENTIFIER, CHALLENGE, false, null);
+
+        verifyAccessApprovalJWT(jwt, false, null, "https://tenant.auth0.com/me/");
+    }
+
+    @Test
     public void shouldAllowLoginWithPrivateKey() throws Exception {
         mockAPI.willReturnSuccess(204);
 
@@ -645,6 +677,10 @@ public class GuardianAPIClientTest {
 
     private void verifyAccessApprovalJWT(String jwt, boolean accepted, String rejectReason) throws NoSuchAlgorithmException, SignatureException, JWTVerificationException, InvalidKeyException, IOException {
         final String audience = HttpUrl.parse(apiClient.getUrl()).resolve("/appliance-mfa/api/resolve-transaction").toString();
+        verifyAccessApprovalJWT(jwt, accepted, rejectReason, audience);
+    }
+
+    private void verifyAccessApprovalJWT(String jwt, boolean accepted, String rejectReason, String audience) throws NoSuchAlgorithmException, SignatureException, JWTVerificationException, InvalidKeyException, IOException {
         DecodedJWT payload = verifyJWT(jwt, DEVICE_IDENTIFIER, audience, THIRTY_SECONDS * 1000L);
         assertThat(payload.getSubject(), is(equalTo(CHALLENGE)));
         assertThat(payload.getClaim("auth0_guardian_accepted").asBoolean(), is(equalTo(accepted)));

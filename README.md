@@ -284,6 +284,18 @@ void onSuccess(RichConsent consentDetails) {
 > [!WARNING]
 > When using the filter helper, you still need to check if there are other authorization details in the rich consent record to prevent the user giving consent to something they didn't see rendered. 
 
+### Construct a challenge response
+
+A challenge response can be constructed directly for embedded flows that require it, using `constructChallengeResponse`. Supply the appropriate audience URL, the provided challenge and the decision to produce a response signed with the enrollment key. It throws a `GuardianException` if signing fails.
+
+```java
+Uri audience = Uri.parse("https://<your verifier>/<path>");
+String challengeResponse = guardian
+  .constructChallengeResponse(audience, enrollment, notification.getChallenge(), true, null); // accepted = false and a reason to reject
+```
+
+`GuardianAPIClient.constructChallengeResponse(...)` is the lower-level variant that takes the private key, audience and device identifier directly.
+
 ## What is Auth0?
 
 Auth0 helps you to:

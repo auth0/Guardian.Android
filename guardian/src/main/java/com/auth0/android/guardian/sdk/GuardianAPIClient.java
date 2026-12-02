@@ -164,7 +164,7 @@ public class GuardianAPIClient {
                 .addPathSegments("api/resolve-transaction")
                 .build();
 
-        final String jwt = createAccessApprovalJWT(privateKey, url.toString(), deviceIdentifier, challenge, true, null);
+        final String jwt = constructChallengeResponse(privateKey, url.toString(), deviceIdentifier, challenge, true, null);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -192,7 +192,7 @@ public class GuardianAPIClient {
                 .addPathSegments("api/resolve-transaction")
                 .build();
 
-        final String jwt = createAccessApprovalJWT(privateKey, url.toString(), deviceIdentifier, challenge, false, reason);
+        final String jwt = constructChallengeResponse(privateKey, url.toString(), deviceIdentifier, challenge, false, reason);
         return requestFactory
                 .<Void>newRequest("POST", url, Void.class)
                 .setHeader("Auth0-Client", this.clientInfo.toBase64())
@@ -250,19 +250,32 @@ public class GuardianAPIClient {
         return signJWT(privateKey, claims);
     }
 
-    private String createAccessApprovalJWT(@NonNull PrivateKey privateKey,
-                                           @NonNull String audience,
-                                           @NonNull String deviceIdentifier,
-                                           @NonNull String subject,
-                                           boolean accepted,
-                                           @Nullable String reason) {
+    /**
+     * Builds the signed challenge response (JWT) for a push challenge, without making any
+     * network request.
+     *
+     * @param privateKey       the private key used to sign the payload
+     * @param audience         the audience of the challenge response
+     * @param deviceIdentifier the local device identifier
+     * @param challenge        the challenge string of the pending authentication request
+     * @param accepted         whether the challenge is accepted or rejected
+     * @param reason           the reject reason, only included when not null
+     * @return the signed challenge response
+     * @throws GuardianException when signing with private key fails
+     */
+    public String constructChallengeResponse(@NonNull PrivateKey privateKey,
+                                             @NonNull String audience,
+                                             @NonNull String deviceIdentifier,
+                                             @NonNull String challenge,
+                                             boolean accepted,
+                                             @Nullable String reason) {
         long currentTime = new Date().getTime() / 1000L;
         Map<String, Object> claims = new HashMap<>();
         claims.put("iat", currentTime);
         claims.put("exp", currentTime + ACCESS_APPROVAL_JWT_EXP_SECS);
         claims.put("aud", audience);
         claims.put("iss", deviceIdentifier);
-        claims.put("sub", subject);
+        claims.put("sub", challenge);
         claims.put("auth0_guardian_method", "push");
         claims.put("auth0_guardian_accepted", accepted);
         if (reason != null) {
