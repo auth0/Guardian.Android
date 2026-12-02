@@ -286,7 +286,7 @@ void onSuccess(RichConsent consentDetails) {
 
 ### Construct a challenge response
 
-If your app resolves the transaction through its own backend, you can build the signed challenge response (a JWT) for a notification's challenge without sending it, using `constructChallengeResponse`. You supply the audience URL that the verifying service expects, and the JWT is signed with the enrollment's key. It throws a `GuardianException` if signing fails.
+A challenge response can be constructed directly for embedded flows that require it, using `constructChallengeResponse`. Supply the appropriate audience URL, the provided challenge and the decision to produce a response signed with the enrollment key. It throws a `GuardianException` if signing fails.
 
 ```java
 Uri audience = Uri.parse("https://<your verifier>/<path>");

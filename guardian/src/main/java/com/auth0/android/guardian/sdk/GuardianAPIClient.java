@@ -257,7 +257,7 @@ public class GuardianAPIClient {
      * @param privateKey       the private key used to sign the payload
      * @param audience         the audience of the challenge response
      * @param deviceIdentifier the local device identifier
-     * @param subject          the challenge string of the pending authentication request
+     * @param challenge        the challenge string of the pending authentication request
      * @param accepted         whether the challenge is accepted or rejected
      * @param reason           the reject reason, only included when not null
      * @return the signed challenge response
@@ -266,7 +266,7 @@ public class GuardianAPIClient {
     public String constructChallengeResponse(@NonNull PrivateKey privateKey,
                                              @NonNull String audience,
                                              @NonNull String deviceIdentifier,
-                                             @NonNull String subject,
+                                             @NonNull String challenge,
                                              boolean accepted,
                                              @Nullable String reason) {
         long currentTime = new Date().getTime() / 1000L;
@@ -275,7 +275,7 @@ public class GuardianAPIClient {
         claims.put("exp", currentTime + ACCESS_APPROVAL_JWT_EXP_SECS);
         claims.put("aud", audience);
         claims.put("iss", deviceIdentifier);
-        claims.put("sub", subject);
+        claims.put("sub", challenge);
         claims.put("auth0_guardian_method", "push");
         claims.put("auth0_guardian_accepted", accepted);
         if (reason != null) {
